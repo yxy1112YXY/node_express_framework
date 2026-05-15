@@ -1,0 +1,212 @@
+// Prisma Schema - 企业级应用数据模型
+// 支持 MySQL, PostgreSQL, MongoDB
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ===========================================
+// MySQL 配置
+// ===========================================
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ===========================================
+// PostgreSQL 配置 (取消下面注释使用)
+// ===========================================
+// datasource db {
+//   provider = "postgresql"
+//   url      = env("DATABASE_URL")
+// }
+
+// ===========================================
+// MongoDB 配置 (取消下面注释使用)
+// ===========================================
+// datasource db {
+//   provider = "mongodb"
+//   url      = env("DATABASE_URL")
+// }
+
+// ===========================================
+// 用户模型
+// ===========================================
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique @db.VarChar(255)
+  username  String   @unique @db.VarChar(50)
+  password  String   @db.VarChar(255)
+  name      String?  @db.VarChar(100)
+  avatar    String?  @db.VarChar(500)
+  phone     String?  @db.VarChar(20)
+  status    UserStatus @default(ACTIVE)
+  role      UserRole   @default(USER)
+  emailVerified  Boolean @default(false)
+  lastLoginAt DateTime?
+  loginAttempts Int     @default(0)
+  lockedUntil  DateTime?
+  refreshToken String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  // 关系
+  posts Post[]
+  orders Order[]
+
+  @@index([email])
+  @@index([username])
+  @@index([status])
+  @@index([role])
+  @@map("users")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BANNED
+  PENDING
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+// ===========================================
+// 文章模型
+// ===========================================
+model Post {
+  id        String   @id @default(cuid())
+  title     String   @db.VarChar(200)
+  content   String   @db.LongText
+  excerpt   String?  @db.VarChar(500)
+  slug      String   @unique @db.VarChar(200)
+  coverImage String? @db.VarChar(500)
+  status    PostStatus @default(DRAFT)
+  viewCount Int      @default(0)
+  likeCount Int      @default(0)
+
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  publishedAt DateTime?
+  deletedAt DateTime? @map("deleted_at")
+
+  @@index([authorId])
+  @@index([status])
+  @@index([slug])
+  @@index([publishedAt])
+  @@map("posts")
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+// ===========================================
+// 订单模型
+// ===========================================
+model Order {
+  id          String      @id @default(cuid())
+  orderNo     String      @unique @db.VarChar(50)
+  amount      Decimal     @db.Decimal(10, 2)
+  status      OrderStatus @default(PENDING)
+  paymentMethod String?   @db.VarChar(50)
+  paymentTime DateTime?
+
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+
+  items       OrderItem[]
+
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+  deletedAt   DateTime?   @map("deleted_at")
+
+  @@index([orderNo])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+// ===========================================
+// 订单项模型
+// ===========================================
+model OrderItem {
+  id        String  @id @default(cuid())
+  quantity  Int
+  price     Decimal @db.Decimal(10, 2)
+  productId String
+  productName String @db.VarChar(200)
+
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("order_items")
+}
+
+// ===========================================
+// 分类模型
+// ===========================================
+model Category {
+  id       String  @id @default(cuid())
+  name     String  @db.VarChar(100)
+  slug     String  @unique @db.VarChar(100)
+  parentId String?
+  parent   Category? @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryHierarchy")
+  sortOrder Int    @default(0)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([parentId])
+  @@map("categories")
+}
+
+// ===========================================
+// 产品模型
+// ===========================================
+model Product {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(200)
+  description String?  @db.LongText
+  price       Decimal  @db.Decimal(10, 2)
+  stock       Int      @default(0)
+  sku         String   @unique @db.VarChar(100)
+  coverImage  String?  @db.VarChar(500)
+  images      String?  @db.LongText // JSON array
+  status      ProductStatus @default(ACTIVE)
+
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  @@index([sku])
+  @@index([status])
+  @@map("products")
+}
+
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+  OUT_OF_STOCK
+}
