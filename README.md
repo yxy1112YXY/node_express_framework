@@ -26,16 +26,26 @@
 - **国际化** - 8 种语言支持
 
 ### 🔄 韧性设计 (v2.0 新增)
-- **断路器模式** - 服务熔断保护
-- **智能重试** - 指数退避 + 抖动
+- **断路器模式** - 服务熔断 + 慢调用检测 + 自适应阈值
+- **智能重试** - 指数退避 + 抖动 + 重试预算
 - **事务管理** - 乐观锁 + 嵌套事务
 - **优雅关机** - 平滑关闭零丢失
+- **背压处理** - 请求队列 + 并发限制 + 优雅降级
+- **服务预热** - 数据库/缓存预热 + JIT 优化
 
-### 📊 监控运维
-- **Prometheus 指标** - 请求/数据库/缓存
-- **健康检查** - K8s 探针兼容
-- **结构化日志** - Pino 高性能日志
-- **Docker/K8s** - 容器化部署
+### 🔒 安全增强 (v3.0 新增)
+- **审计日志** - 认证事件 + 敏感操作 + IP 黑名单
+- **API 签名** - HMAC 签名验证 + 防重放攻击
+- **API Key 管理** - 密钥轮换 + 权限控制
+- **分布式限流** - Redis 滑动窗口算法
+
+### 📊 监控运维 (v3.0 增强)
+- **Prometheus 指标** - 请求/数据库/缓存/业务指标
+- **健康检查** - K8s 探针 + 健康评分 + 依赖检查
+- **结构化日志** - ECS 格式 + 上下文传播 + 日志采样
+- **分布式追踪** - OpenTelemetry 集成 + trace context 传播
+- **性能监控** - TTFB/延迟监控 + 慢查询检测
+- **Docker/K8s** - 容器化部署 + HPA + PDB
 
 ## 🚀 快速开始
 
@@ -75,10 +85,13 @@ pnpm dev
 
 | 服务 | 地址 |
 |------|------|
-| API | http://localhost:3000/api/v2 |
+| API | http://localhost:3000/api/v1 |
 | 健康检查 | http://localhost:3000/health |
-| API 文档 | http://localhost:3000/api/docs |
+| 详细健康 | http://localhost:3000/health/detailed |
 | Prometheus | http://localhost:3000/metrics |
+| 业务指标 | http://localhost:3000/metrics/business |
+| OpenAPI 文档 | http://localhost:3000/api/docs |
+| Swagger UI | http://localhost:3000/api/docs (开发环境) |
 
 ## 📁 项目结构
 
